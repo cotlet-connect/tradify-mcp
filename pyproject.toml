@@ -1,0 +1,29 @@
+[project]
+name = "tradify-api-mcp"
+version = "1.1.0"
+description = "Connect Tradify to Claude Code, ChatGPT and any AI agent through Cotlet.dev, a hosted MCP server. No Tradify API key needed."
+readme = "README.md"
+license = "Elastic-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Cotlet.dev", email = "contact@cotlet.dev" }]
+keywords = ["tradify", "tradify api", "tradify mcp", "mcp server", "claude", "chatgpt", "ai agent", "cotlet"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Office/Business"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://cotlet.dev/integrations/tradify-api-mcp-server?utm_source=pypi&utm_medium=package&utm_campaign=tradify"
+Source = "https://github.com/cotlet-connect/tradify-mcp"
+
+[project.scripts]
+tradify-api-mcp = "tradify_agent:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel.force-include]
+"tradify_agent.py" = "tradify_agent.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["tradify_agent.py", "README.md", "LICENSE", "mcp.json", "Dockerfile", "glama.json", "skills", "examples", ".cursor"]
