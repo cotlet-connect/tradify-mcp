@@ -1,32 +1,75 @@
-# How to connect Tradify to Claude Code, ChatGPT and any AI agent
+# Tradify API integration and MCP server: connect Tradify to ChatGPT, Claude and any AI agent
 
-**Yes, Claude, ChatGPT and other AI agents can work in your Tradify account.** Tradify has no public API, no API keys and no official ChatGPT or Claude app. Cotlet.dev connects your own signed-in Tradify account to any AI agent, so you can ask in plain words and the AI creates the job, writes the quote, turns it into an invoice, records the payment and books your staff. It shows you the draft first and sends nothing to a customer until you say so.
+Tradify API integration and MCP server, unofficial, by Cotlet. Your AI works in your own signed-in Tradify account: jobs, quotes, invoices, customers, the Scheduler, bills and timesheets, on the same screens your login opens. Cotlet has 23 ready Tradify tools for AI agents, and the Cloud Browser does the rest. No developer and no Tradify API key needed. Cotlet is independent and is not affiliated with Tradify.
 
-## What you can ask
+**Does Tradify have an API or an MCP server?** Tradify has no public API, no self-service API keys and no webhooks; its API page only collects interest (checked 22 Nov 2026). It has no MCP server, no ChatGPT or Claude app and no Zapier app. Its own integrations are Xero, MYOB, QuickBooks Online, Sage, Stripe and a one-way Google Calendar sync, and its own AI tools are SmartRead and SmartWrite.
 
-> New job for Sam Lee at 12 Oak St: replace the hot water cylinder. Book Mike for Thursday morning.
+## What trades business owners ask their AI to do in Tradify
 
-> Quote the bathroom rewire at 14 Elm Rd from my notes: 6 hours labour, 6 LED downlights at $24, one extractor fan at $85. Show me before you send it.
+| Job | Ask your AI | Make it repeat |
+|---|---|---|
+| Quotes from notes or emails | "Quote the bathroom rewire at 14 Elm Rd from my notes: 6 hours labour, 6 LED downlights at $24. Show me before you save it." | When a quote request arrives |
+| Enquiries into jobs | "Read today's new enquiries, pull out name, address and the work, and fill in the enquiry fields." | Every morning |
+| Unanswered quotes | "List quotes sent more than 7 days ago with no answer and draft a polite text for each. Send nothing yet." | Weekly |
+| Overdue invoices | "Which invoices are overdue? Total them per customer, oldest first, and draft a reminder for each." | Weekly |
+| Deposit invoices | "Turn every quote accepted this week into a 30% deposit invoice." | Weekly |
+| Xero, MYOB or QuickBooks checks | "List this month's Tradify invoices and bills that are missing in Xero, and show any duplicates." | Before month end |
+| Supplier bills into jobs | "Add the costs from these supplier invoices to the right jobs as bills. Show me before you save." | When bills arrive |
+| Price lists from CSV | "Import my wholesaler's price list from this CSV into my Tradify price list." | When prices change |
+| Exports | "Export all jobs, quotes and invoices from this year to a spreadsheet." | Monthly |
+| Job profit | "Which jobs this month lost money? Show labour, materials and invoiced amount per job." | Monthly |
+| Schedule | "What is on tomorrow's schedule per staff member? Flag any double bookings." | Every evening |
+| Timesheets for payroll | "Download last week's timesheets and total the hours per staff member for payroll." | Every Monday |
+| Several jobs on one invoice | "Put this customer's three finished jobs on one invoice and show it to me before you save." | When jobs finish |
 
-> Turn every quote accepted this week into a 30% deposit invoice.
+Your AI asks you before it sends, books or changes anything, and quote and invoice email waits for your OK. Payments stay in your hands: Cotlet refuses payments.
 
-> Which invoices are overdue? Total them per customer, oldest first.
+## Your own Tradify API, built with Cotlet
 
-> What is on tomorrow's schedule, per staff member?
+Tradify gives you no public API and no API keys. With Cotlet you build your own: your AI does the job once in your Cloud Browser, you save it as an endpoint, and you call it from Google Sheets, n8n, Make, Zapier, GoHighLevel, HubSpot, your own code.
+
+Examples you can build in a few minutes (none of them exists until you build it):
+
+| Endpoint you build | What it returns or does |
+|---|---|
+| `overdue-invoices` | customer, invoice number, amount due and days overdue |
+| `unanswered-quotes` | quotes sent with no answer, with customer, value and date sent |
+| `new-enquiries` | enquiries since a date, with name, address and the work asked for |
+| `staff-schedule` | jobs per staff member for a date |
+| `job-profit` | labour, materials, invoiced amount and margin per job |
+| `timesheets` | hours per staff member between two dates |
+| `jobs-export` | jobs with status, customer and value for a period |
+| `invoices-export` | invoices with number, customer, total and status for a period |
+| `add-enquiry` | adds an enquiry with name, phone, address and the work, from a form or an ad lead (writes only after you allow it) |
+| `add-bill` | adds a supplier bill to a job (writes only after you allow it) |
+| `draft-quote` | saves a draft quote from the lines you send (writes only after you allow it) |
+
+Call it with your Cotlet API key, JSON in and JSON out:
+
+```bash
+curl -X POST https://cotlet.dev/api/v1/custom/overdue-invoices \
+  -H "Authorization: Bearer $COTLET_API_KEY" -H "Content-Type: application/json" -d '{}'
+```
+
+Limits: one call runs up to 90 seconds, writes wait for your consent, payments are blocked. Start here: https://cotlet.dev/app/custom-api/new?app=tradify
 
 ## Connect in 2 minutes
 
-Get your API key at https://cotlet.dev/app and export it as `COTLET_API_KEY`.
+Sign up at https://cotlet.dev, sign in to Tradify once in your Cloud Browser, then add Cotlet to your AI.
+
+### Claude
+
+Settings → Connectors → Add custom connector, paste `https://cotlet.dev/mcp/v1` and sign in with Cotlet.dev.
+
+### ChatGPT
+
+Open Plugins in ChatGPT, choose Create as a plugin, paste `https://cotlet.dev/mcp/v1` and sign in with Cotlet.dev. No API key needed.
 
 ### Claude Code
 
 ```bash
 claude mcp add --transport http cotlet https://cotlet.dev/mcp/v1 --header "Authorization: Bearer $COTLET_API_KEY"
 ```
-
-### ChatGPT
-
-Settings → Apps → add connector URL `https://cotlet.dev/mcp/v1`, then sign in with Cotlet.dev. No API key needed.
 
 ### Cursor
 
@@ -84,117 +127,68 @@ python3 tradify_agent.py serve     # start the stdio MCP server (same as no argu
 ```
 
 ## Questions from Tradify users
+**Is there a ChatGPT or Claude connector for Tradify?**
 
-**Does Tradify have an API?**
+Not from Tradify. Its own AI tools, SmartRead and SmartWrite, work inside Tradify. With Cotlet, ChatGPT and Claude work in your own Tradify account, in their phone apps too.
 
-Not a public one. Tradify offers no public API, no self-service API keys and no webhooks, only built-in integrations such as Xero, QuickBooks, MYOB and Stripe. Cotlet.dev works in your Tradify account directly, so your AI agent can handle jobs, quotes, invoices and the Scheduler without one.
+**How do I connect Tradify to Zapier or Make without an API key?**
 
-**How do I connect Tradify to ChatGPT?**
+Tradify has no Zapier app and gives no API keys. With Cotlet you build your own Tradify endpoints, such as `new-enquiries` or `add-enquiry`, and call them from Zapier, Make or n8n.
 
-Add Cotlet.dev as an app in ChatGPT (Settings → Apps, connector URL `https://cotlet.dev/mcp/v1/tradify`), sign in to Tradify once in your Cotlet.dev Cloud Browser, and ask ChatGPT in plain words. No code and no Tradify API key.
+**How do I get new Tradify jobs and customers into Google Sheets every week?**
 
-**Is there a way to use Claude with Tradify?**
+Build a `jobs-export` endpoint once, then call it from Google Sheets or n8n on a schedule. Or ask your AI to download the export as a spreadsheet each week.
 
-Yes. In Claude Code run the one-line `claude mcp add` command above; in the Claude app add `https://cotlet.dev/mcp/v1/tradify` as a custom connector. Claude then works in your own Tradify account.
+**How do I connect Tradify to GoHighLevel, HubSpot or Mailchimp?**
 
-**Can AI do my Tradify quotes and invoices?**
+Call your own `add-enquiry` endpoint from a GoHighLevel or HubSpot workflow, so ad leads become Tradify enquiries. In the other direction, a `jobs-export` or customer list endpoint feeds HubSpot or Mailchimp.
 
-Yes. Give it your notes and it writes a draft quote with labour and materials lines, turns an accepted quote into a full or deposit invoice, records payments and lists what is overdue. Nothing reaches a customer before your OK, and invoices still sync to Xero or QuickBooks as you set it up.
+**Why are my Tradify invoices missing in Xero or MYOB?**
 
-**Is there a Tradify MCP server?**
+Cotlet does not change how the Tradify and Xero or MYOB sync works. Your AI can list the invoices and bills that are missing on the accounting side, and any duplicates, so you fix them in minutes.
 
-Tradify has no official MCP server. Cotlet.dev is a hosted MCP server that works in Tradify for you, 24/7, with Claude, ChatGPT, Cursor, Codex, n8n, Make and Zapier. A self-hosted version for developers is on GitHub.
+**Can Claude draft a quote from a customer's email and put it into Tradify?**
+
+Yes. Paste the email or forward its text, and your AI saves a draft quote with labour and material lines. You check it and send it from Tradify.
+
+**Can ChatGPT chase my unanswered quotes?**
+
+Yes. Your AI lists the quotes with no answer and drafts a text for each, and sends nothing until you say yes. Tradify's own quote reminders still work alongside.
+
+**Can AI tell me which of my Tradify jobs lost money?**
+
+Yes. It reads labour, materials and invoiced amounts per job and shows the jobs with the lowest margin, so you see where the money went.
+
+**How do I import my wholesaler's price list into Tradify?**
+
+Give your AI the CSV from your wholesaler. It imports the items into your Tradify price list and shows you what changed.
+
+**Can I sync my Tradify schedule with Google Calendar both ways?**
+
+Tradify's own calendar sync runs one way. Cotlet does not run a live two-way sync; your AI can send each day's jobs per staff member to a shared calendar, a sheet or a message.
+
+**How do I export all my Tradify data before I switch?**
+
+Tradify's help center explains exporting your data. Your AI can also download every export your login can make: jobs, quotes, invoices, customers and timesheets.
+
+**Is Cotlet affiliated with Tradify?**
+
+No. Cotlet is independent and not affiliated with Tradify.
 
 ## Find it on
 
-- [Tradify on Cotlet.dev](https://cotlet.dev/integrations/tradify-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=tradify&utm_content=find)
-- [PyPI package tradify-api-mcp](https://pypi.org/project/tradify-api-mcp/)
-- [Glama](https://glama.ai/mcp/servers/cotlet-connect/tradify-mcp)
-- [LobeHub](https://lobehub.com/mcp/cotlet-connect-tradify-mcp)
-- [Odel](https://odel.app/modules/cotlet/tradify)
-- [mcpbeat](https://mcpbeat.com/mcp-servers/cotlet/tradify/)
-- [Step-by-step guide (PDF) on Internet Archive](https://archive.org/details/cotlet-connect-tradify-to-ai-agents-guide)
+- [Tradify MCP server on Cotlet.dev](https://cotlet.dev/integrations/tradify-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=tradify&utm_content=find)
+- [Tradify API with Cotlet](https://cotlet.dev/integrations/api/tradify?utm_source=github&utm_medium=readme&utm_campaign=tradify&utm_content=find)
+- [Does Tradify have an API or MCP server?](https://cotlet.dev/api-status/tradify?utm_source=github&utm_medium=readme&utm_campaign=tradify&utm_content=find)
+- [PyPI package tradify-mcp](https://pypi.org/project/tradify-mcp/)
 
-## Also works with
+## More trade and field service apps on Cotlet
 
-- [Mangomint MCP](https://github.com/cotlet-connect/mangomint-mcp)
-- [Wanderlog MCP](https://github.com/cotlet-connect/wanderlog-mcp)
-- [SmugMug MCP](https://github.com/cotlet-connect/smugmug-mcp)
-- [Garmin Connect MCP](https://github.com/cotlet-connect/garmin-mcp)
-- [Housecall Pro MCP](https://github.com/cotlet-connect/housecall-pro-mcp)
-- [Medium MCP](https://github.com/cotlet-connect/medium-mcp)
-- [Crexi MCP](https://github.com/cotlet-connect/crexi-mcp)
-- [DistroKid MCP](https://github.com/cotlet-connect/distrokid-mcp)
-- [LinkedIn MCP](https://github.com/cotlet-connect/linkedin-mcp)
-- [EstimateOne MCP](https://github.com/cotlet-connect/estimateone-mcp)
-- [Google Search Console MCP](https://github.com/cotlet-connect/google-search-console-mcp)
-- [Lichess MCP](https://github.com/cotlet-connect/lichess-mcp)
-- [Strava MCP](https://github.com/cotlet-connect/strava-mcp)
-- [StreamElements MCP](https://github.com/cotlet-connect/streamelements-mcp)
-- [Meetup MCP](https://github.com/cotlet-connect/meetup-mcp)
-- [AccuRanker MCP](https://github.com/cotlet-connect/accuranker-mcp)
-- [GetYourGuide MCP](https://github.com/cotlet-connect/getyourguide-mcp)
-- [Idealista MCP](https://github.com/cotlet-connect/idealista-mcp)
-- [Riverside MCP](https://github.com/cotlet-connect/riverside-mcp)
-- [Udemy MCP](https://github.com/cotlet-connect/udemy-mcp)
-- [Faire MCP](https://github.com/cotlet-connect/faire-mcp)
-- [Teachable MCP](https://github.com/cotlet-connect/teachable-mcp)
-- [Vagaro MCP](https://github.com/cotlet-connect/vagaro-mcp)
+- [Joist MCP](https://github.com/cotlet-connect/joist-mcp)
 - [Buildertrend MCP](https://github.com/cotlet-connect/buildertrend-mcp)
-- [Zoopla MCP](https://github.com/cotlet-connect/zoopla-mcp)
-- [Dribbble MCP](https://github.com/cotlet-connect/dribbble-mcp)
-- [Hostelworld MCP](https://github.com/cotlet-connect/hostelworld-mcp)
-- [Mashvisor MCP](https://github.com/cotlet-connect/mashvisor-mcp)
-- [Rent Manager MCP](https://github.com/cotlet-connect/rent-manager-mcp)
-- [ThriveCart MCP](https://github.com/cotlet-connect/thrivecart-mcp)
-- [Fresha MCP](https://github.com/cotlet-connect/fresha-mcp)
-- [Booksy MCP](https://github.com/cotlet-connect/booksy-mcp)
-- [BookingKoala MCP](https://github.com/cotlet-connect/bookingkoala-mcp)
-- [Milanote MCP](https://github.com/cotlet-connect/milanote-mcp)
-- [Partiful MCP](https://github.com/cotlet-connect/partiful-mcp)
-- [Contractor Foreman MCP](https://github.com/cotlet-connect/contractor-foreman-mcp)
-- [Pixieset MCP](https://github.com/cotlet-connect/pixieset-mcp)
-- [GlossGenius MCP](https://github.com/cotlet-connect/glossgenius-mcp)
-- [ZenMaid MCP](https://github.com/cotlet-connect/zenmaid-mcp)
-- [AroFlo MCP](https://github.com/cotlet-connect/aroflo-mcp)
-- [Simpro MCP](https://github.com/cotlet-connect/simpro-mcp)
-- [Workiz MCP](https://github.com/cotlet-connect/workiz-mcp)
-- [Kickserv MCP](https://github.com/cotlet-connect/kickserv-mcp)
+- [Housecall Pro MCP](https://github.com/cotlet-connect/housecall-pro-mcp)
 - [Service Autopilot MCP](https://github.com/cotlet-connect/service-autopilot-mcp)
-- [Boulevard MCP](https://github.com/cotlet-connect/boulevard-mcp)
-- [Mindbody MCP](https://github.com/cotlet-connect/mindbody-mcp)
-- [Meevo MCP](https://github.com/cotlet-connect/meevo-mcp)
-- [DaySmart MCP](https://github.com/cotlet-connect/daysmart-mcp)
-- [Acuity Scheduling MCP](https://github.com/cotlet-connect/acuity-scheduling-mcp)
-- [Jane App MCP](https://github.com/cotlet-connect/jane-app-mcp)
 - [FieldEdge MCP](https://github.com/cotlet-connect/fieldedge-mcp)
-- [Phorest MCP](https://github.com/cotlet-connect/phorest-mcp)
-- [DINGG MCP](https://github.com/cotlet-connect/dingg-mcp)
-- [Invoice Simple MCP](https://github.com/cotlet-connect/invoice-simple-mcp)
-- [PhotoShelter MCP](https://github.com/cotlet-connect/photoshelter-mcp)
 - [RazorSync MCP](https://github.com/cotlet-connect/razorsync-mcp)
-- [ShootProof MCP](https://github.com/cotlet-connect/shootproof-mcp)
 - [Invoice2go MCP](https://github.com/cotlet-connect/invoice2go-mcp)
-- [Appointy MCP](https://github.com/cotlet-connect/appointy-mcp)
 - [Contractor+ MCP](https://github.com/cotlet-connect/contractor-plus-mcp)
-- [Petpooja MCP](https://github.com/cotlet-connect/petpooja-mcp)
-- [Teachers Pay Teachers MCP](https://github.com/cotlet-connect/teachers-pay-teachers-mcp)
-- [Bloom MCP](https://github.com/cotlet-connect/bloom-mcp)
-- [AestheticsPro MCP](https://github.com/cotlet-connect/aestheticspro-mcp)
-- [Club OS MCP](https://github.com/cotlet-connect/club-os-mcp)
-- [EZ Lawn Biller MCP](https://github.com/cotlet-connect/ez-lawn-biller-mcp)
-- [Eversports Studio Manager MCP](https://github.com/cotlet-connect/eversports-studio-manager-mcp)
-- [Exercise.com MCP](https://github.com/cotlet-connect/exercise-com-mcp)
-- [Gymdesk MCP](https://github.com/cotlet-connect/gymdesk-mcp)
-- [Iris Works MCP](https://github.com/cotlet-connect/iris-works-mcp)
-- [CoachingPortal MCP](https://github.com/cotlet-connect/coachingportal-mcp)
-- [CrewNest MCP](https://github.com/cotlet-connect/crewnest-mcp)
-- [Paired Plus MCP](https://github.com/cotlet-connect/paired-plus-mcp)
-- [ClubReady MCP](https://github.com/cotlet-connect/clubready-mcp)
-- [All apps connected through Cotlet.dev](https://github.com/cotlet-connect)
-
----
-
-More: https://cotlet.dev/integrations/tradify-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=tradify
-
-Start free: https://cotlet.dev/signup?app=tradify&utm_source=github&utm_medium=readme&utm_campaign=tradify
